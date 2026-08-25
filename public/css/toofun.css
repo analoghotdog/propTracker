@@ -1,0 +1,241 @@
+/* ==========================================================================
+   Props Boy - "Too-fun" theme (Rat Fink / late-90s maximalism)
+   Loads on top of the base styles in index.html; enabled via the
+   header style switcher (?style=toofun).
+   ========================================================================== */
+
+/* Import a heavy display font similar to Rat Fink for web fallback */
+@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+
+/* If you have the actual Rat Fink font file, uncomment and update the path below:
+@font-face {
+    font-family: 'Rat Fink Heavy';
+    src: url('RatFinkHeavy.woff2') format('woff2'), url('RatFinkHeavy.ttf') format('truetype');
+} 
+*/
+
+:root {
+    --paris-hilton-pink: #D900A8;
+    --nickelodeon-splat: #FF6600;
+    --little-miss-sunshine: #FFD700;
+    --limewire: #44D62C;
+    --yes-we-cyan: #4DA6FF;
+    --zenon-ruby: #E0115F;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Rat Fink Heavy', 'Bangers', 'Impact', sans-serif;
+    font-size: 14px;
+    background-color: var(--little-miss-sunshine);
+    color: var(--zenon-ruby);
+    margin: 0;
+    padding: 20px;
+    letter-spacing: 0.5px;
+}
+
+.props-boy-banner {
+    display: block;
+    text-align: center;
+}
+
+/* Header Image Styling */
+.props-boy-header {
+    display: block;
+    max-width: 100%;
+    width: 600px;
+    border: 5px outset var(--paris-hilton-pink);
+    margin: 0 auto 20px auto;
+    background: linear-gradient(135deg, var(--yes-we-cyan), var(--nickelodeon-splat));
+    padding: 8px;
+    box-shadow: 5px 5px 0px var(--zenon-ruby);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header-style-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    padding: 0.15rem;
+}
+
+.header-style-toggle a {
+    position: relative;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    text-decoration: none;
+    opacity: 0.7;
+    border-radius: 50%;
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-style-toggle a:hover,
+.header-style-toggle a.active {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+}
+
+.hat-default { background: #7db7ee; }
+.hat-semi { background: #f5d75c; }
+.hat-too { background: #f3a1c8; }
+
+/* Typography */
+h1, h2, h3, h4, .section-title {
+    font-family: 'Rat Fink Heavy', 'Bangers', 'Impact', sans-serif;
+    color: var(--paris-hilton-pink);
+    text-shadow: 3px 3px 0px var(--limewire);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+a {
+    color: var(--yes-we-cyan);
+    text-decoration: underline;
+    font-weight: bold;
+}
+a:visited { color: var(--paris-hilton-pink); }
+a:hover { color: var(--limewire); text-shadow: 2px 2px 0px var(--zenon-ruby); }
+
+/* Section Boxes */
+.section-box {
+    background-color: #FFFFFF;
+    border: 4px outset var(--yes-we-cyan);
+    margin-bottom: 20px;
+    padding: 15px;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+}
+
+.section-title {
+    font-size: 22px;
+    background: linear-gradient(to right, var(--nickelodeon-splat), var(--little-miss-sunshine));
+    color: var(--zenon-ruby);
+    border: 3px outset var(--paris-hilton-pink);
+    padding: 8px 15px;
+    margin: -15px -15px 15px -15px;
+    text-shadow: 2px 2px 0px #FFFFFF;
+}
+
+/* Form Elements */
+input[type="text"], 
+input[type="number"], 
+input[type="date"], 
+select, 
+textarea {
+    font-family: 'Rat Fink Heavy', 'Bangers', 'Impact', sans-serif;
+    font-size: 14px;
+    border: 3px inset var(--yes-we-cyan);
+    background-color: var(--little-miss-sunshine);
+    padding: 6px;
+    color: var(--zenon-ruby);
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+input:focus, select:focus, textarea:focus {
+    background-color: #FFFFFF;
+    border-color: var(--paris-hilton-pink);
+    outline: none;
+}
+
+label {
+    font-weight: bold;
+    color: var(--zenon-ruby);
+    text-transform: uppercase;
+}
+
+/* Buttons */
+button, .btn, input[type="button"], input[type="submit"] {
+    font-family: 'Rat Fink Heavy', 'Bangers', 'Impact', sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    border: 3px outset var(--limewire);
+    background: linear-gradient(to bottom, var(--yes-we-cyan), var(--paris-hilton-pink));
+    padding: 8px 20px;
+    cursor: pointer;
+    color: #FFFFFF;
+    text-shadow: 2px 2px 0px var(--zenon-ruby);
+    text-transform: uppercase;
+    margin: 5px;
+}
+
+button:active, .btn:active {
+    border-style: inset;
+    transform: translate(2px, 2px);
+}
+
+/* Tables */
+table {
+    border-collapse: collapse;
+    border: 4px outset var(--paris-hilton-pink);
+    width: 100%;
+    background-color: #FFFFFF;
+    margin-top: 10px;
+}
+
+th {
+    background: var(--zenon-ruby);
+    color: var(--little-miss-sunshine);
+    border: 2px outset var(--paris-hilton-pink);
+    padding: 10px;
+    font-size: 16px;
+    text-shadow: 2px 2px 0px #000000;
+    text-transform: uppercase;
+}
+
+td {
+    border: 2px solid var(--yes-we-cyan);
+    padding: 8px;
+    color: var(--zenon-ruby);
+}
+
+tr:nth-child(even) td {
+    background-color: var(--little-miss-sunshine);
+}
+
+tr:hover td {
+    background-color: var(--limewire);
+    color: #000000;
+}
+
+/* Misc UI Elements */
+hr {
+    border: 0;
+    border-top: 3px outset var(--nickelodeon-splat);
+    margin: 20px 0;
+}
+
+fieldset {
+    border: 3px outset var(--limewire);
+    padding: 15px;
+    background-color: #FFFFFF;
+}
+
+legend {
+    font-family: 'Rat Fink Heavy', 'Bangers', 'Impact', sans-serif;
+    color: var(--paris-hilton-pink);
+    font-weight: bold;
+    font-size: 18px;
+    text-shadow: 2px 2px 0px var(--little-miss-sunshine);
+}
+
+.photo-upload-box {
+    background-color: var(--yes-we-cyan);
+    border: 3px dashed var(--paris-hilton-pink);
+    padding: 15px;
+    margin: 15px 0;
+    text-align: center;
+    color: var(--zenon-ruby);
+}

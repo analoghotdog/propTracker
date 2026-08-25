@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Props Boy - "Semi-fun" theme (early-2000s web revival)
+   Loads on top of the base styles in index.html; enabled via the
+   header style switcher (?style=semifun).
+   ========================================================================== */
+
+.props-boy-banner {
+    display: block;
+    text-align: center;
+}
+
+/* Header Image Styling */
+.props-boy-header {
+    display: block;
+    max-width: 100%;
+    width: 600px;
+    border: 4px outset #FFCC00;
+    margin: 0 auto 20px auto;
+    background: linear-gradient(to bottom, #0000CC, #00CCFF);
+    padding: 5px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header-style-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    padding: 0.15rem;
+}
+
+.header-style-toggle a {
+    position: relative;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    text-decoration: none;
+    opacity: 0.7;
+    border-radius: 50%;
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-style-toggle a:hover,
+.header-style-toggle a.active {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+}
+
+.hat-default { background: #7db7ee; }
+.hat-semi { background: #f5d75c; }
+.hat-too { background: #f3a1c8; }
+
+/* Typography */
+h1, h2, h3, h4 {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+    color: #CC0000;
+    text-shadow: 1px 1px 0px #FFFFFF;
+}
+
+a {
+    color: #0000FF;
+    text-decoration: underline;
+}
+a:visited { color: #9900CC; }
+a:hover { color: #FF0000; }
+
+/* Form Elements (Classic Inset/Outset Borders) */
+input[type="text"], 
+input[type="number"], 
+input[type="date"], 
+select, 
+textarea {
+    font-family: Verdana, sans-serif;
+    font-size: 11px;
+    border: 2px inset #999999;
+    background-color: #FFFFF0;
+    padding: 4px;
+    color: #000;
+}
+input:focus, select:focus, textarea:focus {
+    background-color: #FFFFFF;
+    border-color: #0066FF;
+}
+
+/* Buttons */
+button, .btn, input[type="button"], input[type="submit"] {
+    font-family: Verdana, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    border: 2px outset #CCCCCC;
+    background: linear-gradient(to bottom, #FFFFFF, #CCCCCC);
+    padding: 4px 12px;
+    cursor: pointer;
+    color: #000;
+}
+button:active, .btn:active {
+    border-style: inset;
+}
+
+/* Tables */
+table {
+    border-collapse: collapse;
+    border: 2px outset #0066CC;
+    width: 100%;
+    background-color: #FFFFFF;
+}
+th {
+    background: linear-gradient(to bottom, #0066CC, #003399);
+    color: #FFFFFF;
+    border: 1px outset #0099FF;
+    padding: 6px;
+    font-family: Verdana, sans-serif;
+    text-shadow: 1px 1px 0px #000066;
+}
+td {
+    border: 1px solid #999999;
+    padding: 5px;
+}
+tr:nth-child(even) td {
+    background-color: #F0F8FF;
+}
+tr:hover td {
+    background-color: #FFFFCC;
+}
+
+/* Misc UI Elements */
+hr {
+    border: 0;
+    border-top: 2px outset #CCCCCC;
+}
+fieldset {
+    border: 2px outset #999;
+    padding: 10px;
+    background-color: #FFFFFF;
+}
+legend {
+    font-family: 'Comic Sans MS', cursive;
+    color: #006600;
+    font-weight: bold;
+}

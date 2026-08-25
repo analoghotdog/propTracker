@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Props Boy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #1a73e8;
+            --accent: #ff9800;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary), #1a2c6d);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-style-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 0.2rem 0.25rem;
+        }
+
+        .header-style-toggle a {
+            position: relative;
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            text-decoration: none;
+            opacity: 0.7;
+            border-radius: 50%;
+            transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .header-style-toggle a:hover,
+        .header-style-toggle a.active {
+            opacity: 1;
+            transform: scale(1.1);
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+        }
+
+                .hat-default { background: #7db7ee; }
+        .hat-semi { background: #f5d75c; }
+        .hat-too { background: #f3a1c8; }
+
+        /* Banner image shown only by the "fun" themes */
+        .props-boy-banner {
+            display: none;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+        }
+        
+        .btn-primary:hover {
+            background-color: #244880;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+        
+        .qr-container {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-top: 1rem;
+        }
+        
+        .status-badge {
+            font-size: 0.8em;
+            padding: 0.4rem 0.7rem;
+            border-radius: 20px;
+        }
+
+        .record-image-preview {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            background: #f8f9fa;
+            object-fit: contain;
+            display: none;
+            margin-top: 0.75rem;
+        }
+
+        .thumbnail-image {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #dfe3e8;
+            background: #f8f9fa;
+        }
+        
+        .status-available { background-color: #d4edda; color: #155724; }
+        .status-onloan { background-color: #fff3cd; color: #856404; }
+        .status-archived { background-color: #f8d7da; color: #721c24; }
+        .status-maintenance { background-color: #cce5ff; color: #004085; }
+        
+                @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+
+    <!-- Theme stylesheets (enabled dynamically by the switcher below) -->
+    <link rel="stylesheet" href="css/semifun.css" data-theme="semifun" disabled>
+    <link rel="stylesheet" href="css/toofun.css" data-theme="toofun" disabled>
+    <script>
+        // Style switcher: ?style=semifun|toofun|default in the URL wins,
+        // otherwise the saved preference from localStorage is used.
+        (function () {
+            var STORAGE_KEY = 'propsboy-theme';
+            var THEMES = ['semifun', 'toofun'];
+
+            function applyTheme(theme, persist) {
+                document.querySelectorAll('link[data-theme]').forEach(function (link) {
+                    link.disabled = link.getAttribute('data-theme') !== theme;
+                });
+
+                document.documentElement.setAttribute('data-theme', theme || 'default');
+
+                document.querySelectorAll('.header-style-toggle a').forEach(function (dot) {
+                    var isActive = dot.dataset.style === theme;
+                    dot.classList.toggle('active', isActive);
+                    if (isActive) {
+                        dot.setAttribute('aria-current', 'page');
+                    } else {
+                        dot.removeAttribute('aria-current');
+                    }
+                });
+
+                if (!persist) return;
+
+                try {
+                    if (theme) {
+                        localStorage.setItem(STORAGE_KEY, theme);
+                    } else {
+                        localStorage.removeItem(STORAGE_KEY);
+                    }
+                } catch (err) { /* storage unavailable */ }
+
+                try {
+                    history.replaceState(null, '', theme ? '?style=' + theme : location.pathname);
+                } catch (err) { /* e.g. file:// protocol */ }
+            }
+
+            var requested = new URLSearchParams(window.location.search).get('style');
+            if (requested !== 'default' && THEMES.indexOf(requested) === -1) {
+                try { requested = localStorage.getItem(STORAGE_KEY); } catch (err) { /* ignore */ }
+            }
+            applyTheme(THEMES.indexOf(requested) !== -1 ? requested : '', false);
+
+            document.addEventListener('click', function (event) {
+                var dot = event.target.closest('.header-style-toggle a');
+                if (!dot) return;
+                event.preventDefault();
+                applyTheme(dot.dataset.style, true);
+            });
+        })();
+    </script>
+</head>
+<body>
+    <div class="props-boy-banner">
+        <img src="props-boy-header.png" alt="Props Boy - X2024.1" class="props-boy-header">
+    </div>
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i class="fas fa-clipboard-list me-2"></i>Props Boy</h1>
+                <div class="header-actions">
+                    <div class="header-style-toggle" role="group" aria-label="Page style switcher">
+                        <a href="?style=default" class="hat-default active" data-style="" aria-label="Default style" aria-current="page"></a>
+                        <a href="?style=semifun" class="hat-semi" data-style="semifun" aria-label="Semi-fun style"></a>
+                        <a href="?style=toofun" class="hat-too" data-style="toofun" aria-label="Too-fun style"></a>
+                    </div>
+                    <span class="badge bg-light text-primary" id="nextcatalogue">X2024.1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container my-4">
+        <!-- Main Dashboard -->
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Data Entry Form -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Enter New Prop/Display Support</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="propForm">
+                            <input type="hidden" id="id">
+                            <input type="hidden" id="catalogueNumber">
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="title" class="form-label">Title *</label>
+                                    <input type="text" class="form-control" id="title" required placeholder="Enter prop title">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="type" class="form-label">Type *</label>
+                                    <select class="form-select" id="type" required>
+                                        <option value="">Select type</option>
+                                        <option value="prop">Exhibition prop</option>
+                                        <option value="environmental">Environmental</option>
+                                        <option value="interactive">Interactive</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="acquisitionDate" class="form-label">Acquisition Date *</label>
+                                    <input type="date" class="form-control" id="acquisitionDate" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="method" class="form-label">Acquisition Method *</label>
+                                    <select class="form-select" id="method" required>
+                                        <option value="">Select method</option>
+                                        <option value="purchase">Purchase</option>
+                                        <option value="donation">Donation</option>
+                                        <option value="commission">Commission</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="value" class="form-label">Value ($)</label>
+                                    <input type="number" class="form-control" id="value" placeholder="0.00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="location" class="form-label">Current Location</label>
+                                    <input type="text" class="form-control" id="location" placeholder="e.g., Storage Room A, Display Case 3">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="bookedFor" class="form-label">Booked For</label>
+                                    <input type="text" class="form-control" id="bookedFor" placeholder="e.g., Pod, exhibition">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="bookedBy" class="form-label">Booked By</label>
+                                    <input type="text" class="form-control" id="bookedBy" placeholder="e.g., Your name">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" rows="2" placeholder="Enter description"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="condition" class="form-label">Condition</label>
+                                <select class="form-select" id="condition">
+                                    <option value="">Select condition</option>
+                                    <option value="excellent">Excellent</option>
+                                    <option value="good">Good</option>
+                                    <option value="fair">Fair</option>
+                                    <option value="poor">Poor</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="photo" class="form-label">Photo Upload</label>
+                                <input type="file" class="form-control" id="photo" accept="image/*" capture="environment">
+                                <div class="form-text">Use a camera photo from a phone or upload an image from the gallery.</div>
+                                <img id="recordImagePreview" class="record-image-preview" alt="Selected record image">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes (Optional)</label>
+                                <textarea class="form-control" id="notes" rows="2" placeholder="Additional details about this item"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-2"></i>Save Item
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Recent Entries -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Items</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentEntries" class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>catalogue #</th>
+                                        <th>Title</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="entriesTableBody">
+                                    <!-- Dynamic entries will be added here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Search / Lookup -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Items</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group mb-3">
+                            <input type="text" id="searchInput" class="form-control" placeholder="Search by catalogue, title, type, location...">
+                            <button class="btn btn-primary" type="button" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-outline-secondary w-100" type="button" id="clearSearchBtn">
+                            View all items
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total Items
+                                <span class="badge bg-primary rounded-pill" id="totalItems">0</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Available Items
+                                <span class="badge bg-success rounded-pill" id="availableCount">0</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                On Loan
+                                <span class="badge bg-warning rounded-pill" id="loanedCount">0</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-download me-2"></i>Export Data</h5>
+                    </div>
+                                        <div class="card-body">
+                        <button id="exportExcelBtn" class="btn btn-outline-success w-100">
+                            <i class="fas fa-file-excel me-2"></i>Export to Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="card">
+                    <div class="card-header bg-light text-dark">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>How It Works</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>New Item:</strong></p>
+                        <ul>
+                            <li>Fill in the form with item details</li>
+                            <li>Upload a photo of the prop/replica</li>
+                            <li>Click "Save Item"</li>
+                        </ul>
+                        
+                    <p><strong>Searching:</strong></p>
+                        <ul>
+                            <li>Full text search in the box above</li>
+                            <li>Results show on the bottom left </li>
+                         
+                    </ul>
+                    <p><strong>Editing:</strong></p>
+                        <ul>
+                            <li>Click the Edit button in the results</li>
+                            <li>Once edited, click "Save Item" </li>
+                         
+                    </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        // Global variables
+        let nextcatalogueNumber = 1;
+
+        // DOM Elements
+        const propForm = document.getElementById('propForm');
+        const entriesTableBody = document.getElementById('entriesTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const recordImagePreview = document.getElementById('recordImagePreview');
+        const photoInput = document.getElementById('photo');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default for acquisition date
+            document.getElementById('acquisitionDate').valueAsDate = new Date();
+            
+            // Load data from database
+            loadPropsFromDatabase();
+
+            searchBtn.addEventListener('click', handleSearch);
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                loadPropsFromDatabase();
+            });
+            searchInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+            photoInput.addEventListener('change', handlePhotoSelection);
+        });
+
+        function handlePhotoSelection() {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) {
+                recordImagePreview.style.display = 'none';
+                recordImagePreview.src = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                recordImagePreview.src = event.target.result;
+                recordImagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                loadPropsFromDatabase();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/props/search?q=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                renderPropsTable(data);
+                updateStats(data);
+            } catch (error) {
+                console.error('Error searching props:', error);
+                alert('Error searching items: ' + error.message);
+            }
+        }
+
+        // Form submission handler
+        propForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const formData = new FormData(propForm);
+                
+                // Create object from form data
+                const propData = {
+                    cat_number: document.getElementById('catalogueNumber').value || generatecatalogueNumber(),
+                    title: document.getElementById('title').value,
+                    type: document.getElementById('type').value,
+                    acquisition_date: document.getElementById('acquisitionDate').value,
+                    method: document.getElementById('method').value,
+                    value: document.getElementById('value').value || null,
+                    location: document.getElementById('location').value,
+                    description: document.getElementById('description').value,
+                    condition: document.getElementById('condition').value,
+                    notes: document.getElementById('notes').value,
+                    booked_for: document.getElementById('bookedFor').value,
+                    booked_by: document.getElementById('bookedBy').value
+                };
+                
+                // Handle photo upload if exists
+                if (photoInput.files.length > 0) {
+                    propData.photo_data = await convertFileToBase64(photoInput.files[0]);
+                }
+                
+                // Get the existing ID if editing, or set to null for new
+                const id = document.getElementById('id').value;
+                if (id) {
+                    // Update existing record
+                    await updatePropInDatabase(id, propData);
+                } else {
+                    // Create new record with catalogue number
+                    const catalogueNumber = generatecatalogueNumber();
+                    propData.cat_number = catalogueNumber;
+                    await createPropInDatabase(propData);
+                    
+                    // Update next catalogue number
+                    nextcatalogueNumber++;
+                }
+                
+                // Reset form and reload data
+                propForm.reset();
+                document.getElementById('id').value = '';
+                document.getElementById('catalogueNumber').value = '';
+                document.getElementById('bookedFor').value = '';
+                document.getElementById('bookedBy').value = '';
+                recordImagePreview.src = '';
+                recordImagePreview.style.display = 'none';
+                loadPropsFromDatabase();
+                generateNextcatalogueNumber();
+                
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                alert('Error registering item: ' + error.message);
+            }
+        });
+
+        // Function to convert file to base64
+        function convertFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function createPropInDatabase(propData) {
+            const response = await fetch('/api/props', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(propData)
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result.error || 'Failed to create prop');
+            }
+
+            return result;
+        }
+
+        async function updatePropInDatabase(id, propData) {
+            const response = await fetch(`/api/props/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(propData)
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result.error || 'Failed to update prop');
+            }
+
+            return result;
+        }
+
+        // Function to generate catalogue number
+        function generatecatalogueNumber() {
+            const currentYear = new Date().getFullYear();
+            return `X${currentYear}.${nextcatalogueNumber}`;
+        }
+
+        // Generate next catalogue number display
+        function generateNextcatalogueNumber() {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('nextcatalogue').textContent = `X${currentYear}.${nextcatalogueNumber}`;
+        }
+
+        // Load props from database
+        async function loadPropsFromDatabase() {
+            try {
+                const response = await fetch('/api/props');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                
+                const data = await response.json();
+                renderPropsTable(data);
+                updateStats(data);
+                
+                // Update next catalogue number based on highest existing
+                if (data.length > 0) {
+                    const maxNumber = Math.max(...data.map(p => {
+                        const part = String(p.cat_number || '').split('.').pop();
+                        return Number.isFinite(parseInt(part, 10)) ? parseInt(part, 10) : 0;
+                    }));
+                    nextcatalogueNumber = maxNumber + 1;
+                } else {
+                    nextcatalogueNumber = 1;
+                }
+
+                generateNextcatalogueNumber();
+            } catch (error) {
+                console.error('Error loading props:', error);
+                nextcatalogueNumber = 1;
+                generateNextcatalogueNumber();
+                renderPropsTable([]);
+            }
+        }
+
+        // Render props in table
+        function renderPropsTable(props) {
+            entriesTableBody.innerHTML = '';
+            
+            if (props.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="6" class="text-center">No records found</td>';
+                entriesTableBody.appendChild(row);
+                return;
+            }
+            
+            props.forEach(prop => {
+                const row = document.createElement('tr');
+                
+                // Determine status
+                let statusClass, statusText, bookingDetails = '';
+                if (prop.booked_for || prop.booked_by) {
+                    statusClass = 'status-onloan';
+                    statusText = 'Booked';
+                    const forText = prop.booked_for ? `For: ${prop.booked_for}` : '';
+                    const byText = prop.booked_by ? `By: ${prop.booked_by}` : '';
+                    bookingDetails = [forText, byText].filter(Boolean).map((text) => `<div class="small text-muted">${text}</div>`).join('');
+                } else {
+                    statusClass = 'status-available';
+                    statusText = 'Available';
+                }
+                
+                const imageHtml = prop.photo_data
+                    ? `<img class="thumbnail-image" src="${getImageSource(prop.photo_data)}" alt="${escapeHtml(prop.title || 'Record image')}">`
+                    : '<span class="text-muted">No image</span>';
+
+                row.innerHTML = `
+                    <td>${imageHtml}</td>
+                    <td><strong>${prop.cat_number}</strong></td>
+                    <td>${prop.title || ''}</td>
+                    <td>${formatType(prop.type)}</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        ${bookingDetails}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 edit-btn" data-id="${prop.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${prop.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                entriesTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    editProp(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    deleteProp(this.dataset.id);
+                });
+            });
+        }
+
+        function getImageSource(photoData) {
+            if (!photoData) return '';
+
+            if (typeof photoData === 'string' && photoData.startsWith('data:image')) {
+                return photoData;
+            }
+
+            if (photoData instanceof Uint8Array) {
+                const bytes = Array.from(photoData);
+                let binary = '';
+                bytes.forEach((byte) => {
+                    binary += String.fromCharCode(byte);
+                });
+                return `data:image/jpeg;base64,${btoa(binary)}`;
+            }
+
+            if (typeof photoData === 'string') {
+                return `data:image/jpeg;base64,${photoData}`;
+            }
+
+            return '';
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Format type for display
+        function formatType(type) {
+            if (!type) return '';
+            const types = {
+                'sculpture': 'Sculpture',
+                'painting': 'Painting',
+                'artifact': 'Artifact',
+                'costume': 'Costume',
+                'instrument': 'Instrument',
+                'other': 'Other'
+            };
+            return types[type] || type;
+        }
+
+        // Update statistics
+        function updateStats(props) {
+            document.getElementById('totalItems').textContent = props.length;
+            
+            const availableCount = props.filter(p => 
+                !p.booked_for && !p.booked_by
+            ).length;
+            
+            const loanedCount = props.filter(p => 
+                p.booked_for || p.booked_by
+            ).length;
+            
+            document.getElementById('availableCount').textContent = availableCount;
+            document.getElementById('loanedCount').textContent = loanedCount;
+        }
+
+        // Edit prop
+        function editProp(id) {
+            fetch(`/api/props/${id}`)
+                .then(response => response.json())
+                .then(prop => {
+                    document.getElementById('id').value = prop.id;
+                   document.getElementById('catalogueNumber').value = prop.cat_number || '';
+                   document.getElementById('title').value = prop.title || '';
+                   document.getElementById('type').value = prop.type || '';
+                   document.getElementById('acquisitionDate').value = prop.acquisition_date || '';
+                   document.getElementById('method').value = prop.method || '';
+                   document.getElementById('value').value = prop.value || '';
+                   document.getElementById('location').value = prop.location || '';
+                   document.getElementById('bookedFor').value = prop.booked_for || '';
+                   document.getElementById('bookedBy').value = prop.booked_by || '';
+                   document.getElementById('description').value = prop.description || '';
+                   document.getElementById('condition').value = prop.condition || '';
+                   document.getElementById('notes').value = prop.notes || '';
+
+                   if (prop.photo_data) {
+                       recordImagePreview.src = getImageSource(prop.photo_data);
+                       recordImagePreview.style.display = 'block';
+                   } else {
+                       recordImagePreview.src = '';
+                       recordImagePreview.style.display = 'none';
+                   }
+                     
+                   // Scroll to form
+                   document.querySelector('.card-header').scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(error => {
+                    console.error('Error fetching prop:', error);
+                });
+        }
+
+        // Delete prop
+        async function deleteProp(id) {
+            try {
+                await fetch(`/api/props/${id}`, { method: 'DELETE' });
+                loadPropsFromDatabase();
+            } catch (error) {
+                console.error('Error deleting prop:', error);
+                alert('Error deleting item');
+            }
+        }
+
+                // Export to Excel
+        document.getElementById('exportExcelBtn').addEventListener('click', async function() {
+            const exportBtn = this;
+            try {
+                exportBtn.disabled = true;
+
+                const response = await fetch('/api/props');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const props = await response.json();
+
+                if (!Array.isArray(props) || props.length === 0) {
+                    alert('There are no items to export yet.');
+                    return;
+                }
+
+                const rows = props.map(p => ({
+                    'Catalogue #': p.cat_number || '',
+                    'Title': p.title || '',
+                    'Type': p.type || '',
+                    'Acquisition Date': p.acquisition_date || '',
+                    'Method': p.method || '',
+                    'Value': p.value !== null && p.value !== undefined && p.value !== '' ? Number(p.value) : '',
+                    'Location': p.location || '',
+                    'Description': p.description || '',
+                    'Condition': p.condition || '',
+                    'Notes': p.notes || '',
+                    'Booked For': p.booked_for || '',
+                    'Booked By': p.booked_by || ''
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(rows);
+                worksheet['!cols'] = [
+                    { wch: 12 },  // Catalogue #
+                    { wch: 30 },  // Title
+                    { wch: 14 },  // Type
+                    { wch: 16 },  // Acquisition Date
+                    { wch: 12 },  // Method
+                    { wch: 10 },  // Value
+                    { wch: 25 },  // Location
+                    { wch: 40 },  // Description
+                    { wch: 12 },  // Condition
+                    { wch: 40 },  // Notes
+                    { wch: 20 },  // Booked For
+                    { wch: 18 }   // Booked By
+                ];
+
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Props');
+
+                const today = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(workbook, `props-boy-export-${today}.xlsx`);
+            } catch (error) {
+                console.error('Error exporting props:', error);
+                alert('Error exporting items: ' + error.message);
+            } finally {
+                exportBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
