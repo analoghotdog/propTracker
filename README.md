@@ -76,6 +76,29 @@ Then open:
 http://localhost:3000
 ```
 
+## GitHub Pages Test Branch
+
+The `demo/local-storage-pages` branch is a static test version for GitHub Pages. It replaces the Express API and SQLite database with browser `localStorage`, so the app can be tested without running Node.js.
+
+Data in this branch is stored only in the current browser and is not shared with other testers or devices. Photos are stored as data URLs in browser storage, so use small test images. The Express/SQLite version on `main` remains the version for shared or persistent data.
+
+To publish the test branch:
+
+1. Push the branch to GitHub:
+
+```bash
+git push -u origin demo/local-storage-pages
+```
+
+2. In the repository settings, open **Pages** and choose **GitHub Actions** as the source.
+3. The included workflow deploys the `public/` folder whenever this branch is updated.
+
+The resulting project-site URL will normally be:
+
+```text
+https://<github-user>.github.io/<repository-name>/
+```
+
 ## How It Works
 
 1. Open the app in a browser.

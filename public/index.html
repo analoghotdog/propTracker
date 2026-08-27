@@ -497,9 +497,9 @@
             }
 
             try {
-                const response = await fetch(`/api/props/search?q=${encodeURIComponent(query)}`);
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                const data = await response.json();
+                const data = readPropsFromStorage().filter(prop =>
+                    searchablePropText(prop).includes(query.toLowerCase())
+                );
                 renderPropsTable(data);
                 updateStats(data);
             } catch (error) {
@@ -513,8 +513,6 @@
             e.preventDefault();
             
             try {
-                const formData = new FormData(propForm);
-                
                 // Create object from form data
                 const propData = {
                     cat_number: document.getElementById('catalogueNumber').value || generatecatalogueNumber(),
@@ -578,38 +576,67 @@
             });
         }
 
-        async function createPropInDatabase(propData) {
-            const response = await fetch('/api/props', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(propData)
-            });
+        const STORAGE_KEY = 'propsboy-props';
 
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(result.error || 'Failed to create prop');
+        function readPropsFromStorage() {
+            try {
+                const storedProps = localStorage.getItem(STORAGE_KEY);
+                const props = storedProps ? JSON.parse(storedProps) : [];
+                return Array.isArray(props) ? props : [];
+            } catch (error) {
+                console.error('Error reading browser storage:', error);
+                return [];
             }
+        }
 
-            return result;
+        function writePropsToStorage(props) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(props));
+            } catch (error) {
+                throw new Error('Browser storage is full. Try using a smaller photo.');
+            }
+        }
+
+        function searchablePropText(prop) {
+            return [
+                prop.cat_number,
+                prop.title,
+                prop.type,
+                prop.location,
+                prop.description,
+                prop.notes,
+                prop.condition,
+                prop.method,
+                prop.booked_for,
+                prop.booked_by
+            ].filter(Boolean).join(' ').toLowerCase();
+        }
+
+        async function createPropInDatabase(propData) {
+            const props = readPropsFromStorage();
+            const id = props.reduce((highestId, prop) => Math.max(highestId, Number(prop.id) || 0), 0) + 1;
+            const timestamp = new Date().toISOString();
+            writePropsToStorage([
+                { ...propData, id, created_at: timestamp, updated_at: timestamp },
+                ...props
+            ]);
+            return { id, message: 'Prop created successfully' };
         }
 
         async function updatePropInDatabase(id, propData) {
-            const response = await fetch(`/api/props/${id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(propData)
-            });
+            const props = readPropsFromStorage();
+            const propIndex = props.findIndex(prop => String(prop.id) === String(id));
+            if (propIndex === -1) throw new Error('Prop not found');
 
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(result.error || 'Failed to update prop');
-            }
-
-            return result;
+            const existingProp = props[propIndex];
+            props[propIndex] = {
+                ...existingProp,
+                ...propData,
+                photo_data: propData.photo_data || existingProp.photo_data || null,
+                updated_at: new Date().toISOString()
+            };
+            writePropsToStorage(props);
+            return { message: 'Prop updated successfully' };
         }
 
         // Function to generate catalogue number
@@ -627,10 +654,7 @@
         // Load props from database
         async function loadPropsFromDatabase() {
             try {
-                const response = await fetch('/api/props');
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                
-                const data = await response.json();
+                const data = readPropsFromStorage();
                 renderPropsTable(data);
                 updateStats(data);
                 
@@ -785,9 +809,9 @@
 
         // Edit prop
         function editProp(id) {
-            fetch(`/api/props/${id}`)
-                .then(response => response.json())
-                .then(prop => {
+            try {
+                const prop = readPropsFromStorage().find(item => String(item.id) === String(id));
+                if (!prop) throw new Error('Prop not found');
                     document.getElementById('id').value = prop.id;
                    document.getElementById('catalogueNumber').value = prop.cat_number || '';
                    document.getElementById('title').value = prop.title || '';
@@ -812,16 +836,17 @@
                      
                    // Scroll to form
                    document.querySelector('.card-header').scrollIntoView({ behavior: 'smooth' });
-                })
-                .catch(error => {
-                    console.error('Error fetching prop:', error);
-                });
+            } catch (error) {
+                console.error('Error reading prop:', error);
+            }
         }
 
         // Delete prop
         async function deleteProp(id) {
             try {
-                await fetch(`/api/props/${id}`, { method: 'DELETE' });
+                const props = readPropsFromStorage();
+                const remainingProps = props.filter(prop => String(prop.id) !== String(id));
+                writePropsToStorage(remainingProps);
                 loadPropsFromDatabase();
             } catch (error) {
                 console.error('Error deleting prop:', error);
@@ -835,9 +860,7 @@
             try {
                 exportBtn.disabled = true;
 
-                const response = await fetch('/api/props');
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                const props = await response.json();
+                const props = readPropsFromStorage();
 
                 if (!Array.isArray(props) || props.length === 0) {
                     alert('There are no items to export yet.');
