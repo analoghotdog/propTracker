@@ -482,11 +482,95 @@
             }
 
             const reader = new FileReader();
-            reader.onload = function(event) {
-                recordImagePreview.src = event.target.result;
-                recordImagePreview.style.display = 'block';
+            reader.onload = async function(event) {
+                try {
+                    const resized = await resizeImageForStorage(file, 500 * 1024);
+                    recordImagePreview.src = resized || event.target.result;
+                    recordImagePreview.style.display = 'block';
+                } catch (error) {
+                    console.error('Error resizing photo:', error);
+                    recordImagePreview.src = event.target.result;
+                    recordImagePreview.style.display = 'block';
+                }
             };
             reader.readAsDataURL(file);
+        }
+
+        function dataUrlSizeInBytes(dataUrl) {
+            if (!dataUrl || typeof dataUrl !== 'string') {
+                return 0;
+            }
+            const base64 = dataUrl.split(',')[1] || '';
+            return Math.ceil((base64.length * 3) / 4);
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    resolve(event.target.result);
+                };
+                reader.onerror = function(error) {
+                    reject(error);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function loadImageFromDataUrl(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = function() {
+                    resolve(image);
+                };
+                image.onerror = function() {
+                    reject(new Error('Unable to decode image.'));
+                };
+                image.src = dataUrl;
+            });
+        }
+
+        async function resizeImageForStorage(file, maxBytes = 500 * 1024) {
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                return null;
+            }
+
+            const originalDataUrl = await readFileAsDataUrl(file);
+            const image = await loadImageFromDataUrl(originalDataUrl);
+            const maxDimension = 1600;
+            let scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            const mimeType = 'image/jpeg';
+
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+            let quality = 0.9;
+            let dataUrl = canvas.toDataURL(mimeType, quality);
+
+            while (dataUrlSizeInBytes(dataUrl) > maxBytes && quality > 0.3) {
+                quality = Math.max(0.3, quality - 0.05);
+                dataUrl = canvas.toDataURL(mimeType, quality);
+            }
+
+            while (dataUrlSizeInBytes(dataUrl) > maxBytes && scale > 0.3) {
+                scale = Math.max(0.3, scale * 0.85);
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                quality = Math.max(0.3, quality - 0.05);
+                dataUrl = canvas.toDataURL(mimeType, quality);
+            }
+
+            if (dataUrlSizeInBytes(dataUrl) > maxBytes) {
+                return canvas.toDataURL(mimeType, 0.3);
+            }
+
+            return dataUrl;
         }
 
         async function handleSearch() {
@@ -566,14 +650,9 @@
             }
         });
 
-        // Function to convert file to base64
-        function convertFileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = error => reject(error);
-            });
+        async function convertFileToBase64(file) {
+            const resizedDataUrl = await resizeImageForStorage(file, 500 * 1024);
+            return resizedDataUrl || readFileAsDataUrl(file);
         }
 
         const STORAGE_KEY = 'propsboy-props';
